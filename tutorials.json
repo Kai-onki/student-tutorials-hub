@@ -1,0 +1,28 @@
+{
+  "hubTitle": "Interactive Student Tutorials Hub",
+  "owner": "Kai-onki",
+  "subjects": [
+    { "id": "chemistry", "label": "Chemistry" },
+    { "id": "physics", "label": "Physics" },
+    { "id": "math", "label": "Mathematics" },
+    { "id": "cs", "label": "Computer Science" }
+  ],
+  "tutorials": [
+    {
+      "id": "atomic-orbitals",
+      "title": "Quantum Orbitals — Interactive Atomic Structure Lab",
+      "subject": "chemistry",
+      "level": "High School → Undergraduate",
+      "path": "./tutorials/chemistry/atomic-orbitals/",
+      "summary": "Decode orbital names (1s, 2pₓ, 3d_z², 4f), explore standing waves and cancellation, inspect 3D probability clouds, cuts/rings/folds, quantum jumps with photon spectra, Aufbau electron filling, and ask questions with the built-in Quantum AI Tutor.",
+      "highlights": [
+        "6 interactive tabs (Basics → Quiz)",
+        "30 hydrogenic 3D orbitals (1s–4f)",
+        "Standing-wave cancellation & photon jumps",
+        "Built-in Quantum AI Tutor + optional LLM API"
+      ],
+      "status": "live",
+      "updated": "2026-12-14"
+    }
+  ]
+}

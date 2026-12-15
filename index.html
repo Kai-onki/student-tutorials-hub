@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Tutorials Hub — Interactive STEM &amp; Learning Labs</title>
+  <meta name="description" content="A curated hub of interactive, self-contained visual tutorials, 3D labs, and study guides for high school and undergraduate students." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b1018;
+      --card: #131a24;
+      --subtle: #192230;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #263244;
+      --primary: #38bdf8;
+      --primary-fg: #0b1018;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --subtle: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --accent-teal: #0d9488;
+      --accent-amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .hub-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+    .hub-card-interactive:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background-color: transparent;
+      color: var(--fg);
+      transition: all 140ms ease;
+    }
+    .pill:hover { background-color: var(--subtle); }
+    .pill[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Student Tutorials Hub</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted)]">Interactive 3D simulations, visual explanations, and guided practice for curious learners.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="https://github.com/Kai-onki/student-tutorials-hub" target="_blank" rel="noopener noreferrer" class="pill px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+          <span>GitHub Repo</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button id="theme-toggle" type="button" class="pill px-3 py-1.5 rounded-lg cursor-pointer" aria-label="Toggle light and dark theme">
+          🌙 Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Filter & Search Bar -->
+    <section class="hub-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="subject-filters" class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter by subject">
+        <button class="pill px-3 py-1.5 rounded-lg cursor-pointer" data-subject="all" data-active="true">All Subjects</button>
+      </div>
+      <div class="relative w-full sm:w-72">
+        <input id="hub-search" type="search" placeholder="Search tutorials (e.g. orbitals, 3D, waves)…" class="w-full px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[var(--bg)] border border-[var(--border)] text-[var(--fg)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+    </section>
+
+    <!-- Tutorials Grid -->
+    <section aria-label="Available interactive tutorials">
+      <div id="tutorials-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="empty-state" class="hidden hub-card p-10 text-center text-sm text-[var(--muted)]">
+        No tutorials match your current filter. Try selecting <strong>All Subjects</strong> or clearing the search box.
+      </div>
+    </section>
+
+    <!-- How This Hub Is Organized -->
+    <section class="hub-card p-5 space-y-2.5 text-xs sm:text-sm">
+      <h2 class="text-sm sm:text-base font-bold">How New Tutorials Are Added</h2>
+      <p class="text-[var(--muted)] leading-relaxed">
+        Each interactive lesson lives in its own clean folder under <code class="font-mono px-1.5 py-0.5 rounded bg-[var(--subtle)]">tutorials/&lt;subject&gt;/&lt;topic&gt;/index.html</code> and is registered in <code class="font-mono px-1.5 py-0.5 rounded bg-[var(--subtle)]">tutorials.json</code>. Everything is pure static HTML/CSS/JS—zero build step required.
+      </p>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // Embedded fallback catalog so the hub also works seamlessly when opened directly via file://
+    const FALLBACK_CATALOG = {
+      subjects: [
+        { id: 'chemistry', label: 'Chemistry' },
+        { id: 'physics', label: 'Physics' },
+        { id: 'math', label: 'Mathematics' },
+        { id: 'cs', label: 'Computer Science' }
+      ],
+      tutorials: [
+        {
+          id: 'atomic-orbitals',
+          title: 'Quantum Orbitals — Interactive Atomic Structure Lab',
+          subject: 'chemistry',
+          level: 'High School → Undergraduate',
+          path: './tutorials/chemistry/atomic-orbitals/',
+          summary: 'Decode orbital names (1s, 2pₓ, 3d_z², 4f), explore standing waves and cancellation, inspect 3D probability clouds, cuts/rings/folds, quantum jumps with photon spectra, Aufbau electron filling, and ask questions with the built-in Quantum AI Tutor.',
+          highlights: [
+            '6 interactive tabs (Basics → Quiz)',
+            '30 hydrogenic 3D orbitals (1s–4f)',
+            'Standing-wave cancellation & photon jumps',
+            'Built-in Quantum AI Tutor + optional LLM API'
+          ],
+          status: 'live',
+          updated: '2026-12-14'
+        }
+      ]
+    };
+
+    let catalog = FALLBACK_CATALOG;
+    let activeSubject = 'all';
+    let searchTerm = '';
+
+    // Theme persistence
+    const themeBtn = document.getElementById('theme-toggle');
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Light';
+      try { localStorage.setItem('hub-theme', mode); } catch (_) {}
+    }
+    const savedTheme = (() => {
+      try { return localStorage.getItem('hub-theme'); } catch (_) { return null; }
+    })();
+    applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+    });
+
+    function buildFilters() {
+      const wrap = document.getElementById('subject-filters');
+      wrap.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.className = 'pill px-3 py-1.5 rounded-lg cursor-pointer';
+      allBtn.textContent = 'All Subjects';
+      allBtn.dataset.subject = 'all';
+      allBtn.dataset.active = String(activeSubject === 'all');
+      allBtn.addEventListener('click', () => { activeSubject = 'all'; buildFilters(); renderGrid(); });
+      wrap.appendChild(allBtn);
+
+      for (const s of catalog.subjects) {
+        const count = catalog.tutorials.filter(t => t.subject === s.id).length;
+        const b = document.createElement('button');
+        b.className = 'pill px-3 py-1.5 rounded-lg cursor-pointer';
+        b.textContent = count > 0 ? `${s.label} (${count})` : s.label;
+        b.dataset.subject = s.id;
+        b.dataset.active = String(activeSubject === s.id);
+        b.addEventListener('click', () => { activeSubject = s.id; buildFilters(); renderGrid(); });
+        wrap.appendChild(b);
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('tutorials-grid');
+      const empty = document.getElementById('empty-state');
+      const q = searchTerm.trim().toLowerCase();
+      const subjectLabel = id => (catalog.subjects.find(s => s.id === id)?.label || id);
+
+      const items = catalog.tutorials.filter(t => {
+        if (activeSubject !== 'all' && t.subject !== activeSubject) return false;
+        if (!q) return true;
+        const hay = `${t.title} ${t.summary} ${t.subject} ${t.level} ${(t.highlights || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      grid.innerHTML = '';
+      empty.classList.toggle('hidden', items.length > 0);
+
+      for (const t of items) {
+        const card = document.createElement('article');
+        card.className = 'hub-card hub-card-interactive p-5 flex flex-col justify-between gap-4';
+        const tagsHtml = (t.highlights || []).map(h =>
+          `<li class="text-xs text-[var(--muted)] flex items-start gap-1.5"><span style="color:var(--accent-teal)">•</span><span>${h}</span></li>`
+        ).join('');
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono font-semibold px-2 py-0.5 rounded bg-[var(--subtle)] text-[var(--primary)]">${subjectLabel(t.subject)}</span>
+              <span class="text-[var(--muted)]">${t.level}</span>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold leading-snug">${t.title}</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed mt-1.5">${t.summary}</p>
+            </div>
+            <ul class="space-y-1 pt-1">${tagsHtml}</ul>
+          </div>
+          <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-3">
+            <span class="text-xs font-mono text-[var(--muted)]">Updated ${t.updated || ''}</span>
+            <a href="${t.path}index.html" class="px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" style="background:var(--primary);color:var(--primary-fg);">
+              <span>Launch Lab</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById('hub-search').addEventListener('input', e => {
+      searchTerm = e.target.value;
+      renderGrid();
+    });
+
+    // Try loading fresh tutorials.json when served over HTTP(S)
+    fetch('./tutorials.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && Array.isArray(data.tutorials)) {
+          catalog = data;
+          buildFilters();
+          renderGrid();
+        }
+      })
+      .catch(() => {});
+
+    buildFilters();
+    renderGrid();
+  })();
+  </script>
+</body>
+</html>
